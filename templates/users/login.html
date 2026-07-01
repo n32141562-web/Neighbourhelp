@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% block title %}Sign In – NeighbourHelp{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+    <div class="auth-card animate-fadeUp" style="position: relative; overflow: hidden;">
+        <!-- Subtle glow accent -->
+        <div style="position: absolute; top: -40px; left: 50%; transform: translateX(-50%); width: 180px; height: 80px; background: radial-gradient(ellipse, rgba(108, 99, 255, 0.15), transparent 70%); pointer-events: none;"></div>
+
+        <div class="auth-header">
+            <div class="auth-logo">🏘️</div>
+            <h1 class="auth-title">Welcome Back</h1>
+            <p class="auth-subtitle">Sign in to your NeighbourHelp account</p>
+        </div>
+
+        <form method="POST" class="auth-form" id="login-form">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label for="id_username" class="form-label">Username</label>
+                {{ form.username }}
+                {% if form.username.errors %}
+                    <span class="form-error">{{ form.username.errors.0 }}</span>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="id_password" class="form-label">Password</label>
+                <div class="input-wrap">
+                    {{ form.password }}
+                    <button type="button" class="toggle-password" data-target="id_password" title="Show/Hide">👁️</button>
+                </div>
+                {% if form.password.errors %}
+                    <span class="form-error">{{ form.password.errors.0 }}</span>
+                {% endif %}
+            </div>
+
+            <div class="form-row-end">
+                <a href="{% url 'forgot_password' %}" class="forgot-link">Forgot password?</a>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-full" id="login-btn" style="padding: 14px 24px; font-size: 1rem; font-weight: 700;">
+                <span class="btn-text">Sign In</span>
+                <span class="btn-icon">→</span>
+            </button>
+        </form>
+
+        <div class="auth-footer">
+            <p>Don't have an account? <a href="{% url 'register' %}" class="auth-link">Create one</a></p>
+        </div>
+    </div>
+
+    <div class="auth-side animate-fadeIn" style="background: linear-gradient(145deg, rgba(108,99,255,0.14), rgba(0, 212, 170, 0.06)); position: relative; overflow: hidden;">
+        <!-- Decorative accent circles -->
+        <div style="position: absolute; top: -60px; right: -60px; width: 180px; height: 180px; border-radius: 50%; border: 1px solid rgba(108, 99, 255, 0.12); pointer-events: none;"></div>
+        <div style="position: absolute; bottom: -30px; left: -30px; width: 120px; height: 120px; border-radius: 50%; border: 1px solid rgba(0, 212, 170, 0.1); pointer-events: none;"></div>
+
+        <div class="side-content">
+            <h2 style="font-size: 1.8rem; line-height: 1.2;">Good to see you <span style="color: var(--accent-light);">again!</span></h2>
+            <p>Your community is waiting for you. Sign in and continue making a difference in your neighbourhood.</p>
+            <div class="side-stats">
+                <div class="stat-item" style="border: 1px solid rgba(255, 101, 132, 0.15); background: rgba(255, 101, 132, 0.04);">
+                    <span class="stat-number" style="color: var(--coral); font-size: 1.3rem;">500+</span>
+                    <span class="stat-label">Neighbours</span>
+                </div>
+                <div class="stat-item" style="border: 1px solid rgba(0, 212, 170, 0.15); background: rgba(0, 212, 170, 0.04);">
+                    <span class="stat-number" style="color: var(--teal); font-size: 1.3rem;">1.2k</span>
+                    <span class="stat-label">Requests Fulfilled</span>
+                </div>
+                <div class="stat-item" style="border: 1px solid rgba(108, 99, 255, 0.15); background: rgba(108, 99, 255, 0.04);">
+                    <span class="stat-number" style="color: var(--accent-light); font-size: 1.3rem;">4.9★</span>
+                    <span class="stat-label">Avg Rating</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

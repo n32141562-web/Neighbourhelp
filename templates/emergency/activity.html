@@ -1,0 +1,217 @@
+{% extends 'base.html' %}
+{% block title %}My Activity – NeighbourHelp{% endblock %}
+
+{% block content %}
+<div class="dashboard-layout" style="grid-template-columns: 1fr; max-width: 1100px; margin: 0 auto;">
+    <div class="animate-fadeUp">
+        
+        <!-- Header -->
+        <div style="margin-bottom: 32px; position: relative;">
+            <div style="display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 50%; background: rgba(108, 99, 255, 0.1); border: 1px solid rgba(108, 99, 255, 0.2); margin-bottom: 16px; font-size: 1.6rem; box-shadow: 0 4px 20px rgba(108, 99, 255, 0.15);">
+                📊
+            </div>
+            <h1 style="font-size: 1.8rem; font-weight: 800; color: var(--text-1); margin-bottom: 6px;">Activity Hub</h1>
+            <p style="color: var(--text-3); font-size: 0.95rem;">View your emergency request history and volunteer contributions.</p>
+        </div>
+
+        <!-- Segmented Tab Controls -->
+        <div class="tab-container" style="display: inline-flex; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 99px; padding: 6px; margin-bottom: 32px; gap: 8px;">
+            <button class="btn btn-tab active" onclick="switchTab('requests')" id="tab-requests-btn" style="padding: 12px 24px; border-radius: 99px; font-size: 0.95rem; font-weight: 700; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); background: var(--accent); color: white; border: none; box-shadow: 0 4px 15px rgba(108, 99, 255, 0.3);">
+                📋 Request History ({{ requests_history.count }})
+            </button>
+            <button class="btn btn-tab" onclick="switchTab('help')" id="tab-help-btn" style="padding: 12px 24px; border-radius: 99px; font-size: 0.95rem; font-weight: 600; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); background: transparent; color: var(--text-2); border: none;">
+                🤝 Volunteer History ({{ help_history.count }})
+            </button>
+        </div>
+
+        <!-- Requests History Section -->
+        <div id="requests-section" class="tab-content animate-fadeIn">
+            {% if requests_history %}
+                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 24px;">
+                    {% for request in requests_history %}
+                        <div class="detail-card request-card" style="border-left: 4px solid {{ request.get_type_color }}; position: relative; overflow: hidden; transition: transform 0.2s, box-shadow 0.2s;">
+                            <!-- Subtle border glow -->
+                            <div style="position: absolute; left: 0; top: 0; width: 4px; height: 100%; background: {{ request.get_type_color }}; filter: blur(6px); opacity: 0.3;"></div>
+
+                            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px;">
+                                <span class="status-pill status-{{ request.status }}" style="font-size: 0.72rem; padding: 4px 12px; letter-spacing: 0.05em;">
+                                    {{ request.get_status_display }}
+                                </span>
+                                <span style="font-size: 0.8rem; color: var(--text-3); display: flex; align-items: center; gap: 4px;">
+                                    📅 {{ request.created_at|date:"M d, Y" }}
+                                </span>
+                            </div>
+                            
+                            <h3 style="font-size: 1.15rem; font-weight: 700; margin-bottom: 10px; color: var(--text-1);">
+                                {{ request.get_emergency_type_display }}
+                            </h3>
+                            
+                            <p style="font-size: 0.9rem; color: var(--text-2); line-height: 1.6; margin-bottom: 16px; min-height: 44px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;">
+                                {{ request.description }}
+                            </p>
+                            
+                            <div style="background: rgba(255,255,255,0.02); border-radius: var(--radius-sm); padding: 12px; margin-bottom: 16px; font-size: 0.85rem; color: var(--text-3); display: flex; align-items: flex-start; gap: 8px;">
+                                <span>📍</span>
+                                <span>{{ request.location }}</span>
+                            </div>
+
+                            {% if request.status == 'resolved' and request.resolved_at %}
+                                <div style="display: inline-flex; align-items: center; gap: 6px; font-size: 0.82rem; font-weight: 600; color: var(--teal); background: rgba(0, 212, 170, 0.08); padding: 6px 12px; border-radius: 99px; margin-bottom: 16px;">
+                                    ✅ Resolved on {{ request.resolved_at|date:"M d" }}
+                                </div>
+                            {% endif %}
+                            
+                            <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 16px; margin-top: auto;">
+                                <span style="font-size: 0.85rem; font-weight: 600; color: var(--accent-light);">
+                                    🤝 {{ request.help_offers.count }} offer(s)
+                                </span>
+                                <a href="{% url 'request_detail' request.id %}" class="btn btn-ghost btn-sm" style="font-weight: 600;">
+                                    View Details →
+                                </a>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="detail-card" style="text-align: center; padding: 64px 24px; position: relative; overflow: hidden;">
+                    <div style="position: absolute; top: -40px; left: -40px; width: 150px; height: 150px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.03); pointer-events: none;"></div>
+                    <div style="display: inline-flex; align-items: center; justify-content: center; width: 80px; height: 80px; border-radius: 50%; background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05); margin-bottom: 20px; font-size: 2.5rem; opacity: 0.8;">
+                        📋
+                    </div>
+                    <h2 style="font-size: 1.3rem; font-weight: 700; color: var(--text-1); margin-bottom: 8px;">No Request History</h2>
+                    <p style="font-size: 0.95rem; color: var(--text-3);">You have not created any emergency requests yet.</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Help Offers History Section -->
+        <div id="help-section" class="tab-content" style="display: none;">
+            {% if help_history %}
+                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 24px;">
+                    {% for offer in help_history %}
+                        <div class="detail-card request-card" style="border-left: 4px solid var(--teal); position: relative; overflow: hidden; transition: transform 0.2s, box-shadow 0.2s;">
+                            <!-- Subtle border glow -->
+                            <div style="position: absolute; left: 0; top: 0; width: 4px; height: 100%; background: var(--teal); filter: blur(6px); opacity: 0.3;"></div>
+
+                            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px;">
+                                <span class="status-pill status-{{ offer.status }}" style="font-size: 0.72rem; padding: 4px 12px; letter-spacing: 0.05em;">
+                                    Offer: {{ offer.get_status_display }}
+                                </span>
+                                <span style="font-size: 0.8rem; color: var(--text-3); display: flex; align-items: center; gap: 4px;">
+                                    📅 {{ offer.created_at|date:"M d, Y" }}
+                                </span>
+                            </div>
+                            
+                            <h3 style="font-size: 1.15rem; font-weight: 700; margin-bottom: 8px; color: var(--text-1);">
+                                Assisted: {{ offer.request.get_emergency_type_display }}
+                            </h3>
+                            
+                            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 16px;">
+                                <div style="width: 24px; height: 24px; border-radius: 50%; background: rgba(108, 99, 255, 0.15); display: flex; align-items: center; justify-content: center; font-size: 0.7rem; font-weight: 700; color: var(--accent-light);">
+                                    {{ offer.request.requester.username|first|upper }}
+                                </div>
+                                <span style="font-size: 0.85rem; color: var(--text-3); font-weight: 500;">
+                                    Requested by @{{ offer.request.requester.username }}
+                                </span>
+                            </div>
+                            
+                            {% if offer.message %}
+                                <div style="position: relative; background: rgba(0,0,0,0.15); padding: 14px 16px; border-radius: var(--radius-sm); font-size: 0.88rem; color: var(--text-2); line-height: 1.6; margin-bottom: 16px; border-left: 2px solid rgba(0, 212, 170, 0.3);">
+                                    <span style="position: absolute; top: 8px; right: 12px; font-size: 1.2rem; opacity: 0.1;">💬</span>
+                                    <span style="font-style: italic;">"{{ offer.message }}"</span>
+                                </div>
+                            {% endif %}
+                            
+                            <div style="background: rgba(255,255,255,0.02); border-radius: var(--radius-sm); padding: 10px 14px; margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between;">
+                                <span style="font-size: 0.82rem; color: var(--text-3);">Request Status</span>
+                                <span style="font-size: 0.82rem; font-weight: 700; text-transform: uppercase; color: var(--text-1); letter-spacing: 0.05em;">
+                                    {{ offer.request.get_status_display }}
+                                </span>
+                            </div>
+                            
+                            <div style="display: flex; justify-content: flex-end; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 16px; margin-top: auto;">
+                                <a href="{% url 'request_detail' offer.request.id %}" class="btn btn-ghost btn-sm" style="font-weight: 600; color: var(--teal);">
+                                    View Alert Details →
+                                </a>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="detail-card" style="text-align: center; padding: 64px 24px; position: relative; overflow: hidden;">
+                    <div style="position: absolute; top: -40px; right: -40px; width: 150px; height: 150px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.03); pointer-events: none;"></div>
+                    <div style="display: inline-flex; align-items: center; justify-content: center; width: 80px; height: 80px; border-radius: 50%; background: rgba(0, 212, 170, 0.04); border: 1px solid rgba(0, 212, 170, 0.1); margin-bottom: 20px; font-size: 2.5rem; opacity: 0.8;">
+                        🤝
+                    </div>
+                    <h2 style="font-size: 1.3rem; font-weight: 700; color: var(--text-1); margin-bottom: 8px;">No Volunteer History</h2>
+                    <p style="font-size: 0.95rem; color: var(--text-3);">You have not offered help to any neighbours yet.</p>
+                </div>
+            {% endif %}
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function switchTab(tab) {
+    const reqSection = document.getElementById('requests-section');
+    const helpSection = document.getElementById('help-section');
+    const reqBtn = document.getElementById('tab-requests-btn');
+    const helpBtn = document.getElementById('tab-help-btn');
+
+    // Add brief animation class
+    const targetSection = tab === 'requests' ? reqSection : helpSection;
+    targetSection.classList.remove('animate-fadeIn');
+    void targetSection.offsetWidth; // trigger reflow
+    targetSection.classList.add('animate-fadeIn');
+
+    if (tab === 'requests') {
+        reqSection.style.display = 'block';
+        helpSection.style.display = 'none';
+        
+        reqBtn.classList.add('active');
+        reqBtn.style.background = 'var(--accent)';
+        reqBtn.style.color = 'white';
+        reqBtn.style.boxShadow = '0 4px 15px rgba(108, 99, 255, 0.3)';
+        reqBtn.style.fontWeight = '700';
+        
+        helpBtn.classList.remove('active');
+        helpBtn.style.background = 'transparent';
+        helpBtn.style.color = 'var(--text-2)';
+        helpBtn.style.boxShadow = 'none';
+        helpBtn.style.fontWeight = '600';
+    } else {
+        reqSection.style.display = 'none';
+        helpSection.style.display = 'block';
+        
+        helpBtn.classList.add('active');
+        helpBtn.style.background = 'var(--teal)';
+        helpBtn.style.color = 'white';
+        helpBtn.style.boxShadow = '0 4px 15px rgba(0, 212, 170, 0.3)';
+        helpBtn.style.fontWeight = '700';
+        
+        reqBtn.classList.remove('active');
+        reqBtn.style.background = 'transparent';
+        reqBtn.style.color = 'var(--text-2)';
+        reqBtn.style.boxShadow = 'none';
+        reqBtn.style.fontWeight = '600';
+    }
+}
+</script>
+<style>
+.request-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 30px rgba(0,0,0,0.2) !important;
+}
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+.animate-fadeIn {
+    animation: fadeIn 0.4s ease forwards;
+}
+</style>
+{% endblock %}

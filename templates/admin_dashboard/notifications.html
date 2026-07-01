@@ -1,0 +1,139 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}System Notifications Center – NeighbourHelp{% endblock %}
+
+{% block content %}
+<div class="edit-layout" style="max-width: 1100px;">
+    <div class="animate-fadeUp">
+
+        <!-- Header -->
+        <div style="margin-bottom: 32px; display: flex; justify-content: space-between; align-items: flex-start;">
+            <div>
+                <a href="{% url 'admin_dashboard' %}" class="back-btn">← Back to Command Center</a>
+                <h1 class="edit-title" style="margin-top: 8px;">📢 Notifications & Alerts</h1>
+                <p class="edit-subtitle">Deploy system announcements or emergency broadcasts to all residents.</p>
+            </div>
+            <div style="display: flex; gap: 10px; align-items: center; flex-shrink: 0;">
+                <span style="font-size: 0.85rem; color: var(--text-3);">
+                    {{ active_users_count }} active resident{{ active_users_count|pluralize }} will receive broadcasts
+                </span>
+            </div>
+        </div>
+
+        <!-- Metrics Row -->
+        <div class="stats-grid" style="margin-bottom: 32px; grid-template-columns: repeat(2, 1fr);">
+            <div class="stat-card-glass" style="padding: 20px 24px;">
+                <div class="stat-icon">📢</div>
+                <div class="stat-info">
+                    <h3 class="stat-number">{{ total_sent }}</h3>
+                    <p class="stat-label">Unique Broadcast Campaigns</p>
+                </div>
+            </div>
+            <div class="stat-card-glass" style="padding: 20px 24px;">
+                <div class="stat-icon">👥</div>
+                <div class="stat-info">
+                    <h3 class="stat-number">{{ active_users_count }}</h3>
+                    <p class="stat-label">Subscribed Residents</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2 Column Layout: Dispatch forms vs History -->
+        <div class="dashboard-layout" style="grid-template-columns: 1.15fr 0.85fr; gap: 32px; align-items: start;">
+            
+            <!-- Forms for Dispatching Broadcasts -->
+            <div style="display: flex; flex-direction: column; gap: 28px;">
+                
+                <!-- Announcement Form -->
+                <div class="detail-card" style="border: 1px solid rgba(108, 99, 255, 0.15); background: rgba(108, 99, 255, 0.01);">
+                    <div class="detail-card-header" style="border-bottom-color: rgba(108, 99, 255, 0.1);">
+                        <span class="detail-icon">📢</span>
+                        <span class="detail-title" style="color: var(--accent-light);">Publish Community Announcement</span>
+                    </div>
+                    <p style="font-size: 0.85rem; color: var(--text-2); margin-bottom: 18px; line-height: 1.6;">
+                        Send a standard information update (e.g., policy changes, system maintenance, community meetings) to all active neighbours.
+                    </p>
+                    <form action="{% url 'admin_send_announcement' %}" method="POST" class="auth-form">
+                        {% csrf_token %}
+                        <div class="form-group">
+                            <label for="announce-title" class="form-label">Announcement Title</label>
+                            <input type="text" name="title" id="announce-title" class="form-input" placeholder="e.g. Community Park Cleanup Saturday" required>
+                        </div>
+                        <div class="form-group" style="margin-top: 8px;">
+                            <label for="announce-message" class="form-label">Announcement Details</label>
+                            <textarea name="message" id="announce-message" class="form-input" rows="4" placeholder="Describe the details, scheduling, or relevant info..." required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-full" style="margin-top: 12px; background: linear-gradient(135deg, var(--accent), var(--accent-dark));">
+                            📢 Broadcast Announcement
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Emergency Alert Form -->
+                <div class="detail-card" style="border: 1px solid rgba(255, 77, 109, 0.2); background: rgba(255, 77, 109, 0.02);">
+                    <div class="detail-card-header" style="border-bottom-color: rgba(255, 77, 109, 0.15);">
+                        <span class="detail-icon">🚨</span>
+                        <span class="detail-title" style="color: var(--error);">Deploy Critical Emergency Alert</span>
+                    </div>
+                    <p style="font-size: 0.85rem; color: var(--text-2); margin-bottom: 18px; line-height: 1.6;">
+                        Deploy an urgent alert (e.g. natural disaster threat, security hazard, immediate volunteer request) that demands immediate resident attention.
+                    </p>
+                    <form action="{% url 'admin_send_emergency_alert' %}" method="POST" class="auth-form">
+                        {% csrf_token %}
+                        <div class="form-group">
+                            <label for="alert-title" class="form-label" style="color: var(--error);">Alert Headline</label>
+                            <input type="text" name="title" id="alert-title" class="form-input" placeholder="e.g. Severe Flood Warning / Evacuation Recommendation" required>
+                        </div>
+                        <div class="form-group" style="margin-top: 8px;">
+                            <label for="alert-location" class="form-label">Impacted Location (Optional)</label>
+                            <input type="text" name="location" id="alert-location" class="form-input" placeholder="e.g. Sector 4, Riverside Drive Area">
+                        </div>
+                        <div class="form-group" style="margin-top: 8px;">
+                            <label for="alert-message" class="form-label">Hazard Details & Instructions</label>
+                            <textarea name="message" id="alert-message" class="form-input" rows="4" placeholder="State the immediate threat, recommended response, and safety hotlines..." required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-full" style="margin-top: 12px; background: linear-gradient(135deg, var(--error), #d93d59); box-shadow: 0 4px 15px rgba(255, 77, 109, 0.3);">
+                            🚨 Broadcast Critical Alert
+                        </button>
+                    </form>
+                </div>
+
+            </div>
+
+            <!-- Recent Broadcasts Feed/Logs -->
+            <div class="detail-card">
+                <div class="detail-card-header" style="justify-content: space-between;">
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <span class="detail-icon">📜</span>
+                        <span class="detail-title">Broadcast History</span>
+                    </div>
+                    <span style="font-size: 0.78rem; color: var(--text-3);">Recent 20</span>
+                </div>
+
+                {% if recent_broadcasts %}
+                    <div style="display: flex; flex-direction: column; gap: 14px; max-height: 750px; overflow-y: auto; padding-right: 4px;">
+                        {% for b in recent_broadcasts %}
+                            <div style="padding: 14px; background: rgba(255,255,255,0.02); border: 1px solid var(--border); border-radius: var(--radius-sm); position: relative;">
+                                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6px;">
+                                    <span class="status-pill status-{% if b.notif_type == 'emergency' %}pending{% else %}resolved{% endif %}" style="font-size: 0.65rem; text-transform: uppercase;">
+                                        {% if b.notif_type == 'emergency' %}🚨 Alert{% else %}📢 Announcement{% endif %}
+                                    </span>
+                                    <span style="font-size: 0.72rem; color: var(--text-3);">{{ b.created_at|date:"M d, H:i" }}</span>
+                                </div>
+                                <h4 style="font-size: 0.88rem; font-weight: 700; color: var(--text-1); margin-bottom: 4px;">{{ b.title }}</h4>
+                                <p style="font-size: 0.8rem; color: var(--text-2); line-height: 1.5; white-space: pre-wrap;">{{ b.message }}</p>
+                                <span style="font-size: 0.72rem; color: var(--text-3); display: block; margin-top: 8px;">Target: @{{ b.user.username }}</span>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="detail-empty">No global announcements sent yet.</p>
+                {% endif %}
+            </div>
+
+        </div>
+
+    </div>
+</div>
+{% endblock %}

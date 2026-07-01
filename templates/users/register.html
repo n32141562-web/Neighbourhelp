@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+{% block title %}Create Account – NeighbourHelp{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+    <div class="auth-card animate-fadeUp" style="position: relative; overflow: hidden;">
+        <!-- Subtle glow accent -->
+        <div style="position: absolute; top: -40px; left: 50%; transform: translateX(-50%); width: 180px; height: 80px; background: radial-gradient(ellipse, rgba(0, 212, 170, 0.12), transparent 70%); pointer-events: none;"></div>
+
+        <!-- Logo & Heading -->
+        <div class="auth-header">
+            <div class="auth-logo">🏘️</div>
+            <h1 class="auth-title">Join NeighbourHelp</h1>
+            <p class="auth-subtitle">Create an account to connect with your neighbours</p>
+        </div>
+
+        <!-- Register Form -->
+        <form method="POST" class="auth-form" id="register-form" novalidate>
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label for="id_username" class="form-label">Username</label>
+                {{ form.username }}
+                {% if form.username.errors %}
+                    <span class="form-error">{{ form.username.errors.0 }}</span>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="id_email" class="form-label">Email Address</label>
+                {{ form.email }}
+                {% if form.email.errors %}
+                    <span class="form-error">{{ form.email.errors.0 }}</span>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="id_password1" class="form-label">Password</label>
+                <div class="input-wrap">
+                    {{ form.password1 }}
+                    <button type="button" class="toggle-password" data-target="id_password1" title="Show/Hide">👁️</button>
+                </div>
+                {% if form.password1.errors %}
+                    <span class="form-error">{{ form.password1.errors.0 }}</span>
+                {% endif %}
+                <!-- Password strength bar -->
+                <div class="strength-bar" id="strength-bar">
+                    <div class="strength-fill" id="strength-fill"></div>
+                </div>
+                <span class="strength-label" id="strength-label"></span>
+            </div>
+
+            <div class="form-group">
+                <label for="id_password2" class="form-label">Confirm Password</label>
+                <div class="input-wrap">
+                    {{ form.password2 }}
+                    <button type="button" class="toggle-password" data-target="id_password2" title="Show/Hide">👁️</button>
+                </div>
+                {% if form.password2.errors %}
+                    <span class="form-error">{{ form.password2.errors.0 }}</span>
+                {% endif %}
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-full" id="register-btn" style="padding: 14px 24px; font-size: 1rem; font-weight: 700;">
+                <span class="btn-text">Create Account</span>
+                <span class="btn-icon">→</span>
+            </button>
+        </form>
+
+        <div class="auth-footer">
+            <p>Already have an account? <a href="{% url 'login' %}" class="auth-link">Sign In</a></p>
+        </div>
+    </div>
+
+    <!-- Side Panel -->
+    <div class="auth-side animate-fadeIn" style="background: linear-gradient(145deg, rgba(0, 212, 170, 0.1), rgba(108, 99, 255, 0.08)); position: relative; overflow: hidden;">
+        <!-- Decorative accent circles -->
+        <div style="position: absolute; top: -50px; right: -50px; width: 160px; height: 160px; border-radius: 50%; border: 1px solid rgba(0, 212, 170, 0.12); pointer-events: none;"></div>
+        <div style="position: absolute; bottom: -40px; left: -40px; width: 130px; height: 130px; border-radius: 50%; border: 1px solid rgba(108, 99, 255, 0.1); pointer-events: none;"></div>
+
+        <div class="side-content">
+            <h2 style="font-size: 1.8rem; line-height: 1.2;">Welcome to your <span style="color: var(--teal);">community</span></h2>
+            <p>Join thousands of neighbours helping each other every day. Together we're stronger.</p>
+            <ul class="feature-list">
+                <li style="padding: 10px 14px; background: rgba(0, 212, 170, 0.04); border: 1px solid rgba(0, 212, 170, 0.1); border-radius: var(--radius-sm);">🤝 Request neighbourhood emergency services</li>
+                <li style="padding: 10px 14px; background: rgba(108, 99, 255, 0.04); border: 1px solid rgba(108, 99, 255, 0.1); border-radius: var(--radius-sm);">🔧 Find skilled local helpers instantly</li>
+                <li style="padding: 10px 14px; background: rgba(255, 101, 132, 0.04); border: 1px solid rgba(255, 101, 132, 0.1); border-radius: var(--radius-sm);">🌟 Build trust within your community</li>
+                <li style="padding: 10px 14px; background: rgba(255, 170, 0, 0.04); border: 1px solid rgba(255, 170, 0, 0.1); border-radius: var(--radius-sm);">🔒 Safe & verified resident profiles</li>
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Password strength meter
+const pwd = document.getElementById('id_password1');
+const fill = document.getElementById('strength-fill');
+const label = document.getElementById('strength-label');
+
+if (pwd) {
+    pwd.addEventListener('input', function() {
+        const val = this.value;
+        let score = 0;
+        if (val.length >= 8) score++;
+        if (/[A-Z]/.test(val)) score++;
+        if (/[0-9]/.test(val)) score++;
+        if (/[^A-Za-z0-9]/.test(val)) score++;
+        const levels = ['', 'Weak', 'Fair', 'Good', 'Strong'];
+        const colors = ['', '#ff4d4d', '#ffaa00', '#6C63FF', '#00d4aa'];
+        fill.style.width = (score * 25) + '%';
+        fill.style.background = colors[score] || 'transparent';
+        label.textContent = levels[score] || '';
+        label.style.color = colors[score] || '';
+    });
+}
+</script>
+{% endblock %}

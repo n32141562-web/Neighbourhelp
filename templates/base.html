@@ -1,0 +1,156 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="NeighbourHelp – Connect with neighbours, request services, and build a stronger community.">
+    <title>{% block title %}NeighbourHelp{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+    <!-- Animated background blobs -->
+    <div class="bg-blob blob-1"></div>
+    <div class="bg-blob blob-2"></div>
+    <div class="bg-blob blob-3"></div>
+
+    <!-- Top Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="{% url 'home' %}" class="nav-brand">
+                <div class="brand-icon">🏘️</div>
+                <span>Neighbour<strong>Help</strong></span>
+            </a>
+            <div class="nav-links">
+                {% if request.user.is_authenticated %}
+                    <a href="{% url 'nearby_requests' %}" class="nav-link {% if request.resolver_match.url_name == 'nearby_requests' %}active{% endif %}">
+                        <span>🤝</span> Help Nearby
+                    </a>
+                    <a href="{% url 'my_requests' %}" class="nav-link {% if request.resolver_match.url_name == 'my_requests' %}active{% endif %}">
+                        <span>📋</span> My Requests
+                    </a>
+                    <a href="{% url 'activity' %}" class="nav-link {% if request.resolver_match.url_name == 'activity' %}active{% endif %}">
+                        <span>📊</span> Activity Hub
+                    </a>
+                    <a href="{% url 'notifications' %}" class="nav-link nav-notif {% if request.resolver_match.url_name == 'notifications' %}active{% endif %}">
+                        <span>🔔</span> Notifications
+                        {% if unread_notifications_count > 0 %}
+                            <span class="notif-badge">{{ unread_notifications_count }}</span>
+                        {% endif %}
+                    </a>
+                    {% if request.user.is_staff or request.user.is_superuser %}
+                    <a href="{% url 'admin_dashboard' %}" class="nav-link {% if 'admin_' in request.resolver_match.url_name %}active{% endif %}" style="color: var(--teal); border: 1px solid rgba(0, 212, 170, 0.2); background: rgba(0, 212, 170, 0.04);">
+                        <span>⚙️</span> Admin Hub
+                    </a>
+                    {% endif %}
+                    <a href="{% url 'profile' %}" class="nav-link {% if request.resolver_match.url_name == 'profile' %}active{% endif %}">
+                        <span>👤</span> Profile
+                    </a>
+                    <a href="{% url 'create_request' %}" class="btn btn-emergency-nav animate-pulse">
+                        <span>🚨</span> SOS
+                    </a>
+                    <a href="{% url 'logout' %}" class="nav-link nav-logout">
+                        <span>🚪</span> Logout
+                    </a>
+                {% else %}
+                    <a href="{% url 'login' %}" class="nav-link {% if request.resolver_match.url_name == 'login' %}active{% endif %}">
+                        Sign In
+                    </a>
+                    <a href="{% url 'register' %}" class="btn btn-primary btn-sm">
+                        Sign Up
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <!-- Flash Messages -->
+    {% if messages %}
+    <div class="messages-container">
+        {% for message in messages %}
+        <div class="message message-{{ message.tags }}" id="msg-{{ forloop.counter }}">
+            <span class="message-icon">
+                {% if message.tags == 'success' %}✅
+                {% elif message.tags == 'error' %}❌
+                {% elif message.tags == 'warning' %}⚠️
+                {% else %}ℹ️{% endif %}
+            </span>
+            <span>{{ message }}</span>
+            <button class="message-close" onclick="this.parentElement.remove()">×</button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Main Content -->
+    <main class="main-content {% if not request.user.is_authenticated and request.resolver_match.url_name != 'home' %}auth-layout{% endif %}">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Detailed Footer -->
+    <footer class="footer-detailed">
+        <div class="footer-grid">
+            <div class="footer-col brand-col">
+                <div class="nav-brand" style="margin-bottom: 16px;">
+                    <div class="brand-icon">🏘️</div>
+                    <span>Neighbour<strong>Help</strong></span>
+                </div>
+                <p class="footer-desc">
+                    A secure, real-time neighbourhood support network enabling residents to coordinate medical, safety, and mutual aid assistance within their local communities.
+                </p>
+                <div class="footer-socials">
+                    <a href="#" class="social-icon" title="Twitter">𝕏</a>
+                    <a href="#" class="social-icon" title="GitHub">🐙</a>
+                    <a href="#" class="social-icon" title="Discord">💬</a>
+                </div>
+            </div>
+            
+            <div class="footer-col">
+                <h3 class="footer-title font-main">Emergency</h3>
+                <ul class="footer-links">
+                    <li><a href="{% if request.user.is_authenticated %}{% url 'create_request' %}{% else %}{% url 'login' %}{% endif %}" style="color: var(--coral); font-weight: 600;">🚨 Broadcast SOS Alert</a></li>
+                    <li><a href="{% if request.user.is_authenticated %}{% url 'nearby_requests' %}{% else %}{% url 'login' %}{% endif %}">🤝 Offer Emergency Help</a></li>
+                    <li><a href="#">📞 Safety Hotlines</a></li>
+                    <li><a href="#">🏥 Nearby Hospitals</a></li>
+                </ul>
+            </div>
+            
+            <div class="footer-col">
+                <h3 class="footer-title font-main">Neighbourhood</h3>
+                <ul class="footer-links">
+                    <li><a href="{% if request.user.is_authenticated %}{% url 'activity' %}{% else %}{% url 'login' %}{% endif %}">📊 Activity Dashboard</a></li>
+                    <li><a href="{% if request.user.is_authenticated %}{% url 'profile' %}{% else %}{% url 'login' %}{% endif %}">👤 Profile Hub</a></li>
+                    <li><a href="#">📜 Community Guidelines</a></li>
+                    <li><a href="#">🛡️ Safe volunteering tips</a></li>
+                </ul>
+            </div>
+            
+            <div class="footer-col">
+                <h3 class="footer-title font-main">Support & Status</h3>
+                <ul class="footer-links">
+                    <li><a href="#">📧 contact@neighbourhelp.org</a></li>
+                    <li><a href="#">❓ FAQ & Help Center</a></li>
+                    <li><a href="#" style="display: inline-flex; align-items: center; gap: 6px;">🟢 <span style="color: var(--teal);">All Services Operational</span></a></li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="footer-bottom">
+            <p>© 2026 <strong>NeighbourHelp</strong>. Built with ❤️ for strong communities.</p>
+            <div class="footer-legal">
+                <a href="#">Privacy Policy</a> · 
+                <a href="#">Terms of Service</a> · 
+                <a href="#">Cookie Preferences</a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="{% static 'js/main.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

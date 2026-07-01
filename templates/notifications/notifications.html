@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+{% block title %}My Notifications – NeighbourHelp{% endblock %}
+
+{% block content %}
+<div class="dashboard-layout" style="grid-template-columns: 1fr; max-width: 900px; margin: 0 auto;">
+    <div class="edit-card animate-fadeUp" style="padding: 32px; position: relative; overflow: hidden; border-top: 4px solid var(--accent);">
+        <!-- Top glow bar -->
+        <div style="position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 60%; height: 4px; background: var(--accent); filter: blur(12px); opacity: 0.5; pointer-events: none;"></div>
+
+        <!-- Header -->
+        <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 32px; border-bottom: 1px solid rgba(255,255,255,0.06); padding-bottom: 16px;">
+            <div>
+                <div style="display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 50%; background: rgba(108, 99, 255, 0.1); border: 1px solid rgba(108, 99, 255, 0.2); margin-bottom: 16px; font-size: 1.4rem; box-shadow: 0 4px 15px rgba(108, 99, 255, 0.15);">
+                    🔔
+                </div>
+                <h1 class="edit-title" style="font-size: 1.6rem; font-weight: 800; color: var(--text-1); margin-bottom: 4px;">Notifications</h1>
+                <p class="edit-subtitle" style="color: var(--text-3); font-size: 0.9rem;">Stay updated on emergency alerts and volunteer help offers.</p>
+            </div>
+            {% if notifications_list %}
+                <form action="{% url 'mark_all_notifications_read' %}" method="POST" style="margin: 0;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-ghost btn-sm" style="font-size: 0.85rem; padding: 8px 16px; border-radius: 99px; display: flex; align-items: center; gap: 6px;">
+                        <span>✓</span> Mark all read
+                    </button>
+                </form>
+            {% endif %}
+        </div>
+
+        {% if notifications_list %}
+            <div style="display: flex; flex-direction: column; gap: 14px;">
+                {% for notif in notifications_list %}
+                    <a href="{% if notif.is_read %}{{ notif.link|default:'#' }}{% else %}{% url 'mark_notification_read' notif.id %}{% endif %}" 
+                       class="notification-item {% if not notif.is_read %}notif-unread{% endif %}"
+                       style="display: flex; gap: 16px; padding: 20px; border: 1px solid {% if not notif.is_read %}rgba(108, 99, 255, 0.3){% else %}rgba(255,255,255,0.06){% endif %}; border-radius: var(--radius-sm); background: {% if not notif.is_read %}rgba(108, 99, 255, 0.04){% else %}rgba(255,255,255,0.02){% endif %}; transition: all 0.2s ease; text-decoration: none; position: relative; overflow: hidden; align-items: flex-start;">
+                        
+                        {% if not notif.is_read %}
+                            <!-- Unread left border glow -->
+                            <div style="position: absolute; left: 0; top: 0; width: 4px; height: 100%; background: var(--accent); box-shadow: 0 0 10px var(--accent-glow);"></div>
+                        {% endif %}
+                        
+                        <div style="width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; flex-shrink: 0; 
+                                    background: {% if notif.notif_type == 'request' %}rgba(255, 101, 132, 0.1){% elif notif.notif_type == 'help' %}rgba(0, 212, 170, 0.1){% elif notif.notif_type == 'accepted' %}rgba(108, 99, 255, 0.1){% elif notif.notif_type == 'resolved' %}rgba(0, 212, 170, 0.1){% else %}rgba(255,255,255,0.05){% endif %};
+                                    border: 1px solid {% if notif.notif_type == 'request' %}rgba(255, 101, 132, 0.2){% elif notif.notif_type == 'help' %}rgba(0, 212, 170, 0.2){% elif notif.notif_type == 'accepted' %}rgba(108, 99, 255, 0.2){% elif notif.notif_type == 'resolved' %}rgba(0, 212, 170, 0.2){% else %}rgba(255,255,255,0.1){% endif %};">
+                            {% if notif.notif_type == 'request' %}🚨
+                            {% elif notif.notif_type == 'help' %}🤝
+                            {% elif notif.notif_type == 'accepted' %}💖
+                            {% elif notif.notif_type == 'resolved' %}✅
+                            {% else %}🔔{% endif %}
+                        </div>
+                        
+                        <div style="flex: 1; min-width: 0;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 12px; flex-wrap: wrap;">
+                                <strong style="font-size: 1rem; color: {% if not notif.is_read %}var(--text-1){% else %}var(--text-2){% endif %}; font-weight: {% if not notif.is_read %}700{% else %}600{% endif %};">
+                                    {{ notif.title }}
+                                </strong>
+                                <span style="font-size: 0.78rem; color: var(--text-3); display: flex; align-items: center; gap: 4px;">
+                                    ⏱️ {{ notif.created_at|timesince }} ago
+                                </span>
+                            </div>
+                            <p style="font-size: 0.9rem; color: var(--text-2); line-height: 1.6; margin: 0; {% if not notif.is_read %}font-weight: 500;{% endif %}">
+                                {{ notif.message }}
+                            </p>
+                        </div>
+                        
+                        {% if not notif.is_read %}
+                            <div style="width: 10px; height: 10px; background-color: var(--accent); border-radius: 50%; align-self: center; flex-shrink: 0; margin-left: 8px; box-shadow: 0 0 8px var(--accent-glow); animation: pulse-dot 2s infinite;"></div>
+                        {% endif %}
+                    </a>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div style="text-align: center; padding: 64px 24px; position: relative; overflow: hidden;">
+                <!-- Decorative empty state elements -->
+                <div style="position: absolute; top: -20px; right: -20px; width: 100px; height: 100px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.03); pointer-events: none;"></div>
+                
+                <div style="display: inline-flex; align-items: center; justify-content: center; width: 80px; height: 80px; border-radius: 50%; background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05); margin-bottom: 20px; font-size: 2.5rem; opacity: 0.8;">
+                    🔕
+                </div>
+                <h2 style="font-size: 1.3rem; font-weight: 700; color: var(--text-1); margin-bottom: 8px;">All caught up!</h2>
+                <p style="font-size: 0.95rem; color: var(--text-3);">You have no new notifications.</p>
+            </div>
+        {% endif %}
+        
+    </div>
+</div>
+
+<style>
+.notification-item:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+    border-color: rgba(108, 99, 255, 0.4) !important;
+    background: rgba(108, 99, 255, 0.08) !important;
+}
+@keyframes pulse-dot {
+    0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(108, 99, 255, 0.7); }
+    70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(108, 99, 255, 0); }
+    100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(108, 99, 255, 0); }
+}
+</style>
+{% endblock %}

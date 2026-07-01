@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block title %}Delete SOS Request – NeighbourHelp{% endblock %}
+
+{% block content %}
+<div class="edit-layout">
+    <div class="edit-card animate-fadeUp" style="text-align: center; position: relative; overflow: hidden; max-width: 520px;">
+        <!-- Coral top glow bar -->
+        <div style="position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 60%; height: 3px; background: linear-gradient(90deg, transparent, var(--coral), transparent); pointer-events: none;"></div>
+        <div style="position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 40%; height: 3px; background: var(--coral); filter: blur(12px); opacity: 0.5; pointer-events: none;"></div>
+
+        <!-- Decorative circles -->
+        <div style="position: absolute; top: -40px; right: -40px; width: 120px; height: 120px; border-radius: 50%; border: 1px solid rgba(255, 101, 132, 0.06); pointer-events: none;"></div>
+        <div style="position: absolute; bottom: -30px; left: -30px; width: 90px; height: 90px; border-radius: 50%; border: 1px solid rgba(255, 101, 132, 0.04); pointer-events: none;"></div>
+
+        <div class="edit-header" style="padding-bottom: 24px;">
+            <!-- Warning icon with glow -->
+            <div style="display: inline-flex; align-items: center; justify-content: center; width: 72px; height: 72px; border-radius: 50%; background: rgba(255, 101, 132, 0.08); border: 1px solid rgba(255, 101, 132, 0.15); margin-bottom: 20px; font-size: 2rem;">
+                🗑️
+            </div>
+            <h1 class="edit-title" style="color: var(--coral); font-size: 1.4rem; font-weight: 800;">Delete Emergency Request?</h1>
+            <p class="edit-subtitle" style="color: var(--text-3); font-size: 0.9rem; margin-top: 8px; max-width: 380px; margin-left: auto; margin-right: auto;">Are you sure you want to permanently delete this SOS alert? This action cannot be undone.</p>
+        </div>
+
+        <!-- Request preview card -->
+        <div style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255, 101, 132, 0.1); border-left: 4px solid var(--coral); border-radius: var(--radius-sm); padding: 20px; margin-bottom: 28px; text-align: left;">
+            <strong style="color: var(--text-1); font-size: 1.05rem; display: block; margin-bottom: 6px;">{{ emergency.get_emergency_type_display }}</strong>
+            <p style="color: var(--text-3); font-size: 0.88rem; display: flex; align-items: center; gap: 6px;">📍 {{ emergency.location }}</p>
+        </div>
+
+        <form method="POST">
+            {% csrf_token %}
+            <div style="display: flex; justify-content: center; gap: 12px;">
+                <a href="{% url 'request_detail' emergency.id %}" class="btn btn-ghost" style="padding: 12px 24px;">Cancel</a>
+                <button type="submit" class="btn btn-primary" style="background: linear-gradient(135deg, var(--coral), #ff335c); box-shadow: 0 4px 15px var(--coral-glow); padding: 12px 24px; font-weight: 700;">
+                    Yes, Delete Request
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

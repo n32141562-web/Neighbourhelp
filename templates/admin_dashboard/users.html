@@ -1,0 +1,138 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Resident Directory Management – NeighbourHelp{% endblock %}
+
+{% block content %}
+<div class="edit-layout" style="max-width: 1000px;">
+    <div class="animate-fadeUp">
+        
+        <!-- Header -->
+        <div style="margin-bottom: 32px;">
+            <a href="{% url 'admin_dashboard' %}" class="back-btn">← Back to Command Center</a>
+            <h1 class="edit-title" style="margin-top: 8px;">👥 Resident Management</h1>
+            <p class="edit-subtitle">Search, monitor, suspend, or reactivate local neighbour accounts.</p>
+        </div>
+
+        <!-- Search Bar Card -->
+        <div class="detail-card" style="padding: 20px; margin-bottom: 24px;">
+            <form action="{% url 'admin_users' %}" method="GET" style="display: flex; gap: 12px; align-items: center;">
+                <div style="flex: 1; position: relative; display: flex; align-items: center;">
+                    <span style="position: absolute; left: 14px; font-size: 1.1rem; color: var(--text-3);">🔍</span>
+                    <input type="text" name="q" value="{{ query }}" class="form-input" placeholder="Search residents by username, email, first name, or last name..." style="padding-left: 44px; width: 100%;">
+                </div>
+                <button type="submit" class="btn btn-primary" style="padding: 12px 24px;">
+                    Search Directory
+                </button>
+                {% if query %}
+                    <a href="{% url 'admin_users' %}" class="btn btn-ghost" style="padding: 12px 18px;">
+                        Reset
+                    </a>
+                {% endif %}
+            </form>
+        </div>
+
+        <!-- Users Directory Table List -->
+        <div class="detail-card" style="padding: 0; overflow: hidden; border-radius: var(--radius-lg); border: 1px solid var(--border); box-shadow: var(--shadow-lg);">
+            <div class="detail-card-header" style="padding: 20px 24px; border-bottom: 1px solid var(--border); justify-content: space-between; background: rgba(255,255,255,0.01);">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <span class="detail-icon">📋</span>
+                    <span class="detail-title">Residents List ({{ users_list.count }})</span>
+                </div>
+            </div>
+
+            {% if users_list %}
+                <div style="overflow-x: auto;">
+                    <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.88rem; vertical-align: middle;">
+                        <thead>
+                            <tr style="background: rgba(255,255,255,0.02); border-bottom: 1px solid var(--border); color: var(--text-3); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em;">
+                                <th style="padding: 16px 24px;">Resident</th>
+                                <th style="padding: 16px 24px;">Email</th>
+                                <th style="padding: 16px 24px;">Joined</th>
+                                <th style="padding: 16px 24px;">Status</th>
+                                <th style="padding: 16px 24px; text-align: right;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for usr in users_list %}
+                                <tr style="border-bottom: 1px solid var(--border); transition: background var(--transition); vertical-align: middle;" onmouseover="this.style.background='rgba(255,255,255,0.015)'" onmouseout="this.style.background='transparent'">
+                                    <td style="padding: 16px 24px;">
+                                        <div style="display: flex; align-items: center; gap: 12px;">
+                                            {% if usr.profile.profile_picture %}
+                                                <img src="{{ usr.profile.profile_picture.url }}" alt="{{ usr.username }}" style="width: 38px; height: 38px; border-radius: 50%; object-fit: cover; border: 2px solid var(--border); box-shadow: var(--shadow-sm);">
+                                            {% else %}
+                                                <div style="width: 38px; height: 38px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--coral)); display: flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 800; color: #fff; box-shadow: var(--shadow-sm);">
+                                                    {{ usr.username|slice:":2"|upper }}
+                                                </div>
+                                            {% endif %}
+                                            <div style="display: flex; flex-direction: column;">
+                                                <span style="font-weight: 700; color: var(--text-1); font-size: 0.92rem;">@{{ usr.username }}</span>
+                                                <span style="font-size: 0.78rem; color: var(--text-3);">{{ usr.first_name }} {{ usr.last_name }}</span>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td style="padding: 16px 24px; color: var(--text-2); font-weight: 500;">
+                                        {{ usr.email }}
+                                    </td>
+                                    <td style="padding: 16px 24px; color: var(--text-3); font-size: 0.82rem;">
+                                        {{ usr.date_joined|date:"M d, Y" }}
+                                    </td>
+                                    <td style="padding: 16px 24px;">
+                                        {% if usr.is_active %}
+                                            <span style="display: inline-flex; align-items: center; gap: 5px; font-size: 0.72rem; font-weight: 600; color: var(--teal); background: rgba(0,212,170,0.08); border: 1px solid rgba(0,212,170,0.2); padding: 4px 10px; border-radius: 20px;">
+                                                Active
+                                            </span>
+                                        {% else %}
+                                            <span style="display: inline-flex; align-items: center; gap: 5px; font-size: 0.72rem; font-weight: 600; color: var(--error); background: rgba(255,77,109,0.08); border: 1px solid rgba(255,77,109,0.2); padding: 4px 10px; border-radius: 20px;">
+                                                Suspended
+                                            </span>
+                                        {% endif %}
+                                        {% if usr.is_staff or usr.is_superuser %}
+                                            <span style="display: inline-flex; align-items: center; gap: 5px; font-size: 0.72rem; font-weight: 600; color: var(--accent-light); background: rgba(108,99,255,0.08); border: 1px solid rgba(108,99,255,0.2); padding: 4px 10px; border-radius: 20px; margin-left: 4px;">
+                                                Staff
+                                            </span>
+                                        {% endif %}
+                                    </td>
+                                    <td style="padding: 16px 24px; text-align: right;">
+                                        <div style="display: inline-flex; gap: 8px; justify-content: flex-end; align-items: center;">
+                                            {% if usr == request.user %}
+                                                <span style="font-size: 0.8rem; color: var(--text-3); font-style: italic;">Self Account</span>
+                                            {% else %}
+                                                <form action="{% url 'admin_toggle_user' usr.id %}" method="POST" style="margin: 0;">
+                                                    {% csrf_token %}
+                                                    {% if usr.is_active %}
+                                                        <button type="submit" class="btn btn-ghost btn-sm" style="color: var(--error); border-color: rgba(255, 77, 109, 0.2); background: rgba(255, 77, 109, 0.02); font-size: 0.75rem; padding: 6px 12px;" onclick="return confirm('Are you sure you want to suspend @{{ usr.username }}? They will be unable to sign in.')">
+                                                            🚫 Suspend
+                                                        </button>
+                                                    {% else %}
+                                                        <button type="submit" class="btn btn-ghost btn-sm" style="color: var(--teal); border-color: rgba(0, 212, 170, 0.2); background: rgba(0, 212, 170, 0.02); font-size: 0.75rem; padding: 6px 12px;">
+                                                            ✅ Activate
+                                                        </button>
+                                                    {% endif %}
+                                                </form>
+                                                <form action="{% url 'admin_delete_user' usr.id %}" method="POST" style="margin: 0;">
+                                                    {% csrf_token %}
+                                                    <button type="submit" class="btn btn-ghost btn-sm" style="color: var(--error); border-color: rgba(255, 77, 109, 0.1); background: rgba(255, 77, 109, 0.03); font-size: 0.75rem; padding: 6px 12px;" onclick="return confirm('⚠️ Permanently delete @{{ usr.username }}? This action cannot be undone.')">
+                                                        🗑️ Delete
+                                                    </button>
+                                                </form>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div style="text-align: center; padding: 64px 24px; color: var(--text-3);">
+                    <p style="font-size: 3rem; margin-bottom: 12px;">👥</p>
+                    <h4 style="color: var(--text-2); margin-bottom: 8px;">No Residents Found</h4>
+                    <p style="font-size: 0.9rem;">No local resident accounts matched your query.</p>
+                </div>
+            {% endif %}
+        </div>
+
+    </div>
+</div>
+{% endblock %}

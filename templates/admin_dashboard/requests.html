@@ -1,0 +1,207 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Emergency Request Management – NeighbourHelp{% endblock %}
+
+{% block content %}
+<div class="edit-layout" style="max-width: 1100px;">
+    <div class="animate-fadeUp">
+
+        <!-- Header -->
+        <div style="margin-bottom: 32px; display: flex; justify-content: space-between; align-items: flex-start;">
+            <div>
+                <a href="{% url 'admin_dashboard' %}" class="back-btn">← Back to Command Center</a>
+                <h1 class="edit-title" style="margin-top: 8px;">📋 Emergency Request Management</h1>
+                <p class="edit-subtitle">Review, approve, update status, or delete emergency broadcasts.</p>
+            </div>
+            <div style="display: flex; gap: 10px; align-items: center; flex-shrink: 0;">
+                <span style="font-size: 0.85rem; color: var(--text-3);">
+                    {{ requests_list.count }} request{{ requests_list.count|pluralize }} found
+                </span>
+                <a href="{% url 'admin_users' %}" class="btn btn-ghost btn-sm">👥 Manage Residents</a>
+            </div>
+        </div>
+
+        <!-- Flash Messages -->
+        {% if messages %}
+            {% for msg in messages %}
+                <div class="alert alert-{{ msg.tags }}" style="margin-bottom: 16px; padding: 14px 20px; border-radius: var(--radius); font-size: 0.9rem; background: rgba(0,212,170,0.06); border: 1px solid rgba(0,212,170,0.25); color: var(--text-1);">
+                    {{ msg }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <!-- Search & Filter Bar -->
+        <div class="detail-card" style="padding: 20px; margin-bottom: 24px;">
+            <form action="{% url 'admin_requests' %}" method="GET" style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
+                <!-- Search -->
+                <div style="flex: 1; min-width: 220px; position: relative; display: flex; align-items: center;">
+                    <span style="position: absolute; left: 14px; font-size: 1rem; color: var(--text-3);">🔍</span>
+                    <input type="text" name="q" value="{{ query }}" class="form-input" placeholder="Search by location, description, or username..." style="padding-left: 42px; width: 100%;">
+                </div>
+                <!-- Status Filter -->
+                <select name="status" class="form-input" style="width: auto; min-width: 150px; padding: 10px 14px;">
+                    <option value="">All Statuses</option>
+                    {% for val, label in status_choices %}
+                        <option value="{{ val }}" {% if status_filter == val %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+                <!-- Type Filter -->
+                <select name="type" class="form-input" style="width: auto; min-width: 170px; padding: 10px 14px;">
+                    <option value="">All Types</option>
+                    {% for val, label in emergency_types %}
+                        <option value="{{ val }}" {% if type_filter == val %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+                <button type="submit" class="btn btn-primary" style="padding: 10px 24px;">Apply Filters</button>
+                {% if query or status_filter or type_filter %}
+                    <a href="{% url 'admin_requests' %}" class="btn btn-ghost" style="padding: 10px 18px;">Reset</a>
+                {% endif %}
+            </form>
+        </div>
+
+        <!-- Requests Table -->
+        <div class="detail-card" style="padding: 0; overflow: hidden; border-radius: var(--radius-lg); border: 1px solid var(--border); box-shadow: var(--shadow-lg);">
+            <div class="detail-card-header" style="padding: 20px 24px; border-bottom: 1px solid var(--border); justify-content: space-between; background: rgba(255,255,255,0.01); align-items: center; flex-wrap: wrap; gap: 10px;">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <span class="detail-icon">📋</span>
+                    <span class="detail-title">All Emergency Requests</span>
+                </div>
+                <div style="display: flex; gap: 12px; font-size: 0.8rem; color: var(--text-3); font-weight: 500;">
+                    <span style="display: inline-flex; align-items: center; gap: 4px;">🟢 Approved = Feed Visible</span>
+                    <span style="display: inline-flex; align-items: center; gap: 4px;">🔴 Hidden = Publicly Hidden</span>
+                </div>
+            </div>
+
+            {% if requests_list %}
+                <div style="overflow-x: auto;">
+                    <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.88rem; vertical-align: middle;">
+                        <thead>
+                            <tr style="background: rgba(255,255,255,0.02); border-bottom: 1px solid var(--border); color: var(--text-3); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em;">
+                                <th style="padding: 16px 20px;">#</th>
+                                <th style="padding: 16px 20px;">Type & Location</th>
+                                <th style="padding: 16px 20px;">Requester</th>
+                                <th style="padding: 16px 20px;">Status</th>
+                                <th style="padding: 16px 20px;">Visibility</th>
+                                <th style="padding: 16px 20px;">Posted</th>
+                                <th style="padding: 16px 20px; text-align: right;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for req in requests_list %}
+                                <tr style="border-bottom: 1px solid var(--border); transition: background var(--transition); vertical-align: middle;" onmouseover="this.style.background='rgba(255,255,255,0.015)'" onmouseout="this.style.background='transparent'">
+
+                                    <!-- ID -->
+                                    <td style="padding: 16px 20px; color: var(--text-3); font-size: 0.8rem; font-weight: 600;">#{{ req.id }}</td>
+
+                                    <!-- Type & Location -->
+                                    <td style="padding: 16px 20px;">
+                                        <div style="display: flex; flex-direction: column; gap: 4px;">
+                                            <span style="font-weight: 700; color: var(--text-1); font-size: 0.92rem;">{{ req.get_emergency_type_display }}</span>
+                                            <span style="font-size: 0.78rem; color: var(--text-2); font-weight: 500;">📍 {{ req.location }}</span>
+                                            {% if req.description %}
+                                                <span style="font-size: 0.76rem; color: var(--text-3); max-width: 240px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: rgba(255,255,255,0.01); padding: 2px 6px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.03);">{{ req.description }}</span>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+
+                                    <!-- Requester -->
+                                    <td style="padding: 16px 20px;">
+                                        <div style="display: flex; align-items: center; gap: 10px;">
+                                            <div style="width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--coral)); display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 800; color: #fff; flex-shrink: 0;">
+                                                {{ req.requester.username|slice:":2"|upper }}
+                                            </div>
+                                            <div>
+                                                <div style="font-weight: 600; color: var(--text-1);">@{{ req.requester.username }}</div>
+                                                <div style="font-size: 0.75rem; color: var(--text-3);">{{ req.requester.email }}</div>
+                                            </div>
+                                        </div>
+                                    </td>
+
+                                    <!-- Status -->
+                                    <td style="padding: 16px 20px;">
+                                        <span class="status-pill status-{{ req.status }}" style="font-size: 0.7rem; font-weight: 700; text-transform: uppercase;">
+                                            {{ req.get_status_display }}
+                                        </span>
+                                    </td>
+
+                                    <!-- Visibility / Approval -->
+                                    <td style="padding: 16px 20px;">
+                                        {% if req.is_approved %}
+                                            <span style="display: inline-flex; align-items: center; gap: 5px; font-size: 0.72rem; font-weight: 600; color: var(--teal); background: rgba(0,212,170,0.08); border: 1px solid rgba(0,212,170,0.2); padding: 4px 10px; border-radius: 20px;">
+                                                🟢 Approved
+                                            </span>
+                                        {% else %}
+                                            <span style="display: inline-flex; align-items: center; gap: 5px; font-size: 0.72rem; font-weight: 600; color: var(--error); background: rgba(255,77,109,0.08); border: 1px solid rgba(255,77,109,0.2); padding: 4px 10px; border-radius: 20px;">
+                                                🔴 Hidden
+                                            </span>
+                                        {% endif %}
+                                    </td>
+
+                                    <!-- Posted Date -->
+                                    <td style="padding: 16px 20px; color: var(--text-3); font-size: 0.8rem; white-space: nowrap;">
+                                        <strong style="color: var(--text-2);">{{ req.created_at|date:"M d, Y" }}</strong><br>
+                                        <span style="font-size: 0.72rem; color: var(--text-3);">{{ req.created_at|date:"H:i" }}</span>
+                                    </td>
+
+                                    <!-- Actions -->
+                                    <td style="padding: 16px 20px;">
+                                        <div style="display: inline-flex; flex-direction: column; gap: 6px; align-items: flex-end; width: 100%;">
+
+                                            <!-- Toggle Approve/Hide -->
+                                            <form action="{% url 'admin_toggle_request_approval' req.id %}" method="POST" style="width: 100%; margin: 0;">
+                                                {% csrf_token %}
+                                                {% if req.is_approved %}
+                                                    <button type="submit" class="btn btn-ghost btn-sm" style="width: 100%; font-size: 0.75rem; color: var(--error); border-color: rgba(255,77,109,0.2); padding: 5px 10px;" onclick="return confirm('Hide request #{{ req.id }} from public feeds?')">
+                                                        🚫 Hide Request
+                                                    </button>
+                                                {% else %}
+                                                    <button type="submit" class="btn btn-ghost btn-sm" style="width: 100%; font-size: 0.75rem; color: var(--teal); border-color: rgba(0,212,170,0.2); padding: 5px 10px;">
+                                                        ✅ Approve & Show
+                                                    </button>
+                                                {% endif %}
+                                            </form>
+
+                                            <!-- Update Status -->
+                                            <form action="{% url 'admin_update_request_status' req.id %}" method="POST" style="display: flex; gap: 4px; width: 100%; margin: 0;">
+                                                {% csrf_token %}
+                                                <select name="status" class="form-input" style="font-size: 0.75rem; padding: 4px 8px; flex: 1; min-width: 90px; height: auto; background-color: var(--bg-2);">
+                                                    {% for val, label in status_choices %}
+                                                        <option value="{{ val }}" {% if req.status == val %}selected{% endif %}>{{ label }}</option>
+                                                    {% endfor %}
+                                                </select>
+                                                <button type="submit" class="btn btn-ghost btn-sm" style="font-size: 0.73rem; padding: 4px 8px; flex-shrink: 0;" title="Update Status">
+                                                    ↻
+                                                </button>
+                                            </form>
+
+                                            <!-- Delete -->
+                                            <form action="{% url 'admin_delete_request' req.id %}" method="POST" style="width: 100%; margin: 0;">
+                                                {% csrf_token %}
+                                                <button type="submit" class="btn btn-ghost btn-sm" style="width: 100%; font-size: 0.75rem; color: var(--error); border-color: rgba(255,77,109,0.1); background: rgba(255,77,109,0.02); padding: 5px 10px;" onclick="return confirm('⚠️ Permanently delete request #{{ req.id }}? This cannot be undone.')">
+                                                    🗑️ Delete
+                                                </button>
+                                            </form>
+
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div style="text-align: center; padding: 64px 24px; color: var(--text-3);">
+                    <p style="font-size: 3rem; margin-bottom: 12px;">📋</p>
+                    <h4 style="color: var(--text-2); margin-bottom: 8px;">No Requests Found</h4>
+                    <p style="font-size: 0.9rem;">No emergency requests matched your search or filter criteria.</p>
+                    {% if query or status_filter or type_filter %}
+                        <a href="{% url 'admin_requests' %}" class="btn btn-ghost" style="margin-top: 16px; display: inline-block;">Clear Filters</a>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+
+    </div>
+</div>
+{% endblock %}

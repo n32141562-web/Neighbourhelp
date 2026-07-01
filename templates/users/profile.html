@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}My Profile – NeighbourHelp{% endblock %}
+
+{% block content %}
+<div class="dashboard-layout" style="grid-template-columns: 1fr; max-width: 900px; margin: 0 auto;">
+
+    <!-- Profile Card -->
+    <div class="profile-card animate-fadeUp" style="position: relative; overflow: hidden;">
+        <!-- Cover Banner -->
+        <div class="profile-cover" style="background: linear-gradient(135deg, rgba(108, 99, 255, 0.2), rgba(0, 212, 170, 0.12), rgba(255, 101, 132, 0.1)); min-height: 140px; border-radius: var(--radius-lg) var(--radius-lg) 0 0; position: relative;">
+            <div class="cover-pattern" style="position: absolute; inset: 0; background: radial-gradient(circle at 20% 50%, rgba(108, 99, 255, 0.1) 0%, transparent 50%), radial-gradient(circle at 80% 30%, rgba(0, 212, 170, 0.08) 0%, transparent 50%);"></div>
+            <!-- Decorative circles -->
+            <div style="position: absolute; top: -30px; right: -30px; width: 120px; height: 120px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.08); pointer-events: none;"></div>
+            <div style="position: absolute; bottom: -20px; left: 20px; width: 80px; height: 80px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.05); pointer-events: none;"></div>
+        </div>
+
+        <!-- Avatar -->
+        <div class="profile-avatar-wrap" style="margin-top: -50px; padding: 0 32px; position: relative; z-index: 2;">
+            <div style="display: inline-block; position: relative;">
+                {% if profile.profile_picture %}
+                    <img src="{{ profile.profile_picture.url }}" alt="Profile Picture" class="profile-avatar" id="profile-pic" style="width: 96px; height: 96px; border-radius: 50%; object-fit: cover; border: 3px solid var(--surface); box-shadow: 0 4px 20px rgba(0,0,0,0.3);">
+                {% else %}
+                    <div class="profile-avatar-placeholder" id="profile-pic-placeholder" style="width: 96px; height: 96px; font-size: 2rem; border: 3px solid var(--surface); box-shadow: 0 4px 20px rgba(0,0,0,0.3);">
+                        {{ profile.user.username|first|upper }}
+                    </div>
+                {% endif %}
+                <div class="avatar-badge" style="position: absolute; bottom: 2px; right: 2px; width: 24px; height: 24px; background: var(--teal); color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.7rem; border: 2px solid var(--surface); font-weight: 700;">✓</div>
+            </div>
+        </div>
+
+        <!-- User Info -->
+        <div class="profile-info" style="padding: 20px 32px 32px;">
+            <h1 class="profile-name" style="font-size: 1.6rem; font-weight: 800; color: var(--text-1); margin-bottom: 4px;">
+                {% if profile.user.first_name or profile.user.last_name %}
+                    {{ profile.user.first_name }} {{ profile.user.last_name }}
+                {% else %}
+                    {{ profile.user.username }}
+                {% endif %}
+            </h1>
+            <p class="profile-username" style="color: var(--accent-light); font-size: 0.9rem; font-weight: 600; margin-bottom: 12px;">@{{ profile.user.username }}</p>
+
+            {% if profile.bio %}
+                <p class="profile-bio" style="color: var(--text-2); font-size: 0.92rem; line-height: 1.7; max-width: 500px; margin-bottom: 20px;">{{ profile.bio }}</p>
+            {% else %}
+                <p class="profile-bio" style="color: var(--text-3); font-style: italic; font-size: 0.9rem; margin-bottom: 20px;">No bio added yet. Tell your neighbours about yourself!</p>
+            {% endif %}
+
+            <a href="{% url 'edit_profile' %}" class="btn btn-primary btn-sm" id="edit-profile-btn" style="font-weight: 700;">
+                ✏️ Edit Profile
+            </a>
+        </div>
+    </div>
+
+    <!-- Details Grid -->
+    <div class="details-grid animate-fadeUp" style="animation-delay: 0.1s; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px;">
+
+        <!-- Account Details -->
+        <div class="detail-card" style="position: relative; overflow: hidden; border-top: 3px solid var(--accent);">
+            <!-- Subtle glow -->
+            <div style="position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 80%; height: 3px; background: var(--accent); filter: blur(8px); opacity: 0.4;"></div>
+            <div class="detail-card-header">
+                <span class="detail-icon" style="background: rgba(108, 99, 255, 0.1); padding: 8px; border-radius: var(--radius-sm);">📋</span>
+                <h2 class="detail-title" style="font-size: 1rem; font-weight: 700;">Account Details</h2>
+            </div>
+            <div class="detail-items" style="display: flex; flex-direction: column; gap: 16px; margin-top: 16px;">
+                <div class="detail-item" style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.04);">
+                    <span class="detail-label" style="color: var(--text-3); font-size: 0.85rem;">📧 Email</span>
+                    <span class="detail-value" style="color: var(--text-1); font-weight: 600; font-size: 0.9rem;">{{ profile.user.email|default:"Not set" }}</span>
+                </div>
+                <div class="detail-item" style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.04);">
+                    <span class="detail-label" style="color: var(--text-3); font-size: 0.85rem;">👤 Username</span>
+                    <span class="detail-value" style="color: var(--text-1); font-weight: 600; font-size: 0.9rem;">{{ profile.user.username }}</span>
+                </div>
+                <div class="detail-item" style="display: flex; justify-content: space-between; align-items: center;">
+                    <span class="detail-label" style="color: var(--text-3); font-size: 0.85rem;">📅 Joined</span>
+                    <span class="detail-value" style="color: var(--text-1); font-weight: 600; font-size: 0.9rem;">{{ profile.user.date_joined|date:"F d, Y" }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Contact Info -->
+        <div class="detail-card" style="position: relative; overflow: hidden; border-top: 3px solid var(--teal);">
+            <div style="position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 80%; height: 3px; background: var(--teal); filter: blur(8px); opacity: 0.4;"></div>
+            <div class="detail-card-header">
+                <span class="detail-icon" style="background: rgba(0, 212, 170, 0.1); padding: 8px; border-radius: var(--radius-sm);">📞</span>
+                <h2 class="detail-title" style="font-size: 1rem; font-weight: 700;">Contact</h2>
+            </div>
+            <div class="detail-items" style="display: flex; flex-direction: column; gap: 16px; margin-top: 16px;">
+                <div class="detail-item" style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.04);">
+                    <span class="detail-label" style="color: var(--text-3); font-size: 0.85rem;">📱 Phone</span>
+                    <span class="detail-value {% if not profile.phone_number %}detail-empty{% endif %}" style="font-weight: 600; font-size: 0.9rem; color: {% if profile.phone_number %}var(--text-1){% else %}var(--text-3){% endif %};">
+                        {{ profile.phone_number|default:"Not added" }}
+                    </span>
+                </div>
+                <div class="detail-item" style="display: flex; justify-content: space-between; align-items: flex-start;">
+                    <span class="detail-label" style="color: var(--text-3); font-size: 0.85rem;">📍 Address</span>
+                    <span class="detail-value {% if not profile.address %}detail-empty{% endif %}" style="font-weight: 600; font-size: 0.9rem; text-align: right; max-width: 60%; color: {% if profile.address %}var(--text-1){% else %}var(--text-3){% endif %};">
+                        {{ profile.address|default:"Not added" }}
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="detail-card detail-card--actions" style="position: relative; overflow: hidden; border-top: 3px solid var(--coral);">
+            <div style="position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 80%; height: 3px; background: var(--coral); filter: blur(8px); opacity: 0.4;"></div>
+            <div class="detail-card-header">
+                <span class="detail-icon" style="background: rgba(255, 101, 132, 0.1); padding: 8px; border-radius: var(--radius-sm);">⚡</span>
+                <h2 class="detail-title" style="font-size: 1rem; font-weight: 700;">Quick Actions</h2>
+            </div>
+            <div class="action-buttons" style="display: flex; flex-direction: column; gap: 10px; margin-top: 16px;">
+                <a href="{% url 'edit_profile' %}" class="action-btn" id="action-edit-profile" style="display: flex; align-items: center; gap: 10px; padding: 12px 16px; background: rgba(108, 99, 255, 0.06); border: 1px solid rgba(108, 99, 255, 0.12); border-radius: var(--radius-sm); color: var(--text-2); font-weight: 600; font-size: 0.9rem; transition: all var(--transition); text-decoration: none;">
+                    <span>✏️</span> Edit Profile
+                </a>
+                <a href="{% url 'create_request' %}" class="action-btn" style="display: flex; align-items: center; gap: 10px; padding: 12px 16px; background: rgba(255, 101, 132, 0.06); border: 1px solid rgba(255, 101, 132, 0.12); border-radius: var(--radius-sm); color: var(--text-2); font-weight: 600; font-size: 0.9rem; transition: all var(--transition); text-decoration: none;">
+                    <span>🚨</span> Broadcast SOS Alert
+                </a>
+                <a href="{% url 'my_requests' %}" class="action-btn" style="display: flex; align-items: center; gap: 10px; padding: 12px 16px; background: rgba(0, 212, 170, 0.06); border: 1px solid rgba(0, 212, 170, 0.12); border-radius: var(--radius-sm); color: var(--text-2); font-weight: 600; font-size: 0.9rem; transition: all var(--transition); text-decoration: none;">
+                    <span>📋</span> My Requests
+                </a>
+                <a href="{% url 'logout' %}" class="action-btn action-btn--danger" id="action-logout" style="display: flex; align-items: center; gap: 10px; padding: 12px 16px; background: rgba(255, 77, 109, 0.04); border: 1px solid rgba(255, 77, 109, 0.1); border-radius: var(--radius-sm); color: var(--error); font-weight: 600; font-size: 0.9rem; transition: all var(--transition); text-decoration: none;">
+                    <span>🚪</span> Logout
+                </a>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

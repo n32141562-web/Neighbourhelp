@@ -1,0 +1,257 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}NeighbourHelp – Empowering Communities in Times of Need{% endblock %}
+
+{% block content %}
+<div class="landing-container animate-fadeUp">
+    <!-- Hero Section -->
+    <header class="hero-section">
+        <div class="hero-grid">
+            <div class="hero-text-content">
+                <span class="badge badge-glow animate-pulse">🌍 Real-Time Local Support</span>
+                <h1 class="hero-headline">
+                    When standard networks fail, <br>
+                    <span class="gradient-text">your neighbours don't.</span>
+                </h1>
+                <p class="hero-subtext">
+                    NeighbourHelp is a secure, real-time mutual aid platform connecting residents in times of critical need, medical emergencies, or community support.
+                </p>
+                <div class="hero-actions">
+                    {% if request.user.is_authenticated %}
+                        <a href="{% url 'nearby_requests' %}" class="btn btn-primary btn-lg">
+                            🤝 Volunteer Dashboard
+                        </a>
+                        <a href="{% url 'create_request' %}" class="btn btn-emergency-pulse">
+                            🚨 Broadcast SOS Alert
+                        </a>
+                    {% else %}
+                        <a href="{% url 'register' %}" class="btn btn-primary btn-lg">
+                            🤝 Join the Community
+                        </a>
+                        <a href="{% url 'login' %}" class="btn btn-emergency-pulse">
+                            🚨 Broadcast SOS Now
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Visual App Mockup Card -->
+            <div class="hero-visual">
+                <div class="mockup-card-glass">
+                    <div class="mockup-header">
+                        <div class="mockup-dots">
+                            <span class="dot dot-red"></span>
+                            <span class="dot dot-yellow"></span>
+                            <span class="dot dot-green"></span>
+                        </div>
+                        <div class="mockup-title-bar">🚨 Active Alerts Monitor</div>
+                    </div>
+                    <div class="mockup-body">
+                        <div class="mockup-alert-item pulse-border">
+                            <div class="alert-meta">
+                                <span class="pill-red">🚑 MEDICAL EMERGENCY</span>
+                                <span class="time-ago">Active Now</span>
+                            </div>
+                            <h4 class="alert-title">Elderly resident requires immediate first-aid coordination</h4>
+                            <p class="alert-desc">Needs a volunteer to pick up prescription and assist at residence. First responders notified.</p>
+                            <div class="alert-footer">
+                                <span>📍 Sector 4, Block B</span>
+                                <span class="helpers-badge">🤝 2 offered</span>
+                            </div>
+                        </div>
+
+                        <div class="mockup-alert-item" style="opacity: 0.85;">
+                            <div class="alert-meta">
+                                <span class="pill-orange">🔥 FIRE HAZARD</span>
+                                <span class="time-ago">5m ago</span>
+                            </div>
+                            <h4 class="alert-title">Help clear storm debris blocking residential fire hydrant</h4>
+                            <p class="alert-desc">Seeking 3 active volunteers with heavy gear to clean access driveway.</p>
+                            <div class="alert-footer">
+                                <span>📍 Oak Street Cross</span>
+                                <span class="helpers-badge">🟢 Safe Vol.</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Real-Time Statistics Dashboard -->
+    <section class="stats-section">
+        <div class="section-header text-center">
+            <h2 class="section-title">Community Impact Dashboard</h2>
+            <p class="section-subtitle">Real-time statistics of local mutual support and emergency assistance.</p>
+        </div>
+        <div class="stats-grid">
+            <div class="stat-card-glass">
+                <div class="stat-icon">👥</div>
+                <div class="stat-info">
+                    <h3 class="stat-number" id="count-users">{{ total_users }}</h3>
+                    <p class="stat-label">Registered Neighbours</p>
+                </div>
+            </div>
+            <div class="stat-card-glass">
+                <div class="stat-icon">🚨</div>
+                <div class="stat-info">
+                    <h3 class="stat-number" id="count-active">{{ active_emergencies }}</h3>
+                    <p class="stat-label">Active SOS Broadcasts</p>
+                </div>
+            </div>
+            <div class="stat-card-glass">
+                <div class="stat-icon">✅</div>
+                <div class="stat-info">
+                    <h3 class="stat-number" id="count-resolved">{{ resolved_emergencies }}</h3>
+                    <p class="stat-label">Emergency Alerts Resolved</p>
+                </div>
+            </div>
+            <div class="stat-card-glass">
+                <div class="stat-icon">🤝</div>
+                <div class="stat-info">
+                    <h3 class="stat-number" id="count-offers">{{ total_offers }}</h3>
+                    <p class="stat-label">Volunteer Assistance Offers</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works Section -->
+    <section class="how-it-works">
+        <div class="section-header text-center">
+            <h2 class="section-title">A Secure, 4-Step Support Network</h2>
+            <p class="section-subtitle">Connecting you with verified local support when every minute counts.</p>
+        </div>
+        <div class="steps-grid">
+            <div class="step-card">
+                <div class="step-num">01</div>
+                <h3 class="step-title">Signal SOS</h3>
+                <p class="step-desc">Create a broadcast choosing the category (medical, security, etc.), writing a summary, and entering your general location.</p>
+            </div>
+            <div class="step-card">
+                <div class="step-num">02</div>
+                <h3 class="step-title">Coordinate Aid</h3>
+                <p class="step-desc">All registered, verified users within your local area are instantly alerted via browser pings and their alerts dashboard.</p>
+            </div>
+            <div class="step-card">
+                <div class="step-num">03</div>
+                <h3 class="step-title">Secure Exchange</h3>
+                <p class="step-desc">Once you select and accept a neighbour's offer of assistance, both profiles securely exchange contact details to coordinate.</p>
+            </div>
+            <div class="step-card">
+                <div class="step-num">04</div>
+                <h3 class="step-title">Mark Resolved</h3>
+                <p class="step-desc">After help arrives, mark the request resolved. All helpers are notified and thanked automatically for their community contribution.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Active Alerts Preview (Live Data Feed) -->
+    <section class="preview-section">
+        <div class="preview-header">
+            <div>
+                <h2 class="section-title">Active Nearby Broadcasts</h2>
+                <p class="section-subtitle">Real alerts currently looking for community support.</p>
+            </div>
+            <a href="{% url 'nearby_requests' %}" class="btn btn-ghost btn-sm">
+                Browse Full Feed →
+            </a>
+        </div>
+
+        {% if latest_alerts %}
+            <div class="preview-feed-grid">
+                {% for alert in latest_alerts %}
+                    <div class="detail-card alert-card-landing" style="border-left: 5px solid {{ alert.get_type_color }};">
+                        <div class="alert-card-meta">
+                            <span class="status-pill status-pending">PENDING HELP</span>
+                            <span class="alert-time">{{ alert.created_at|timesince }} ago</span>
+                        </div>
+                        <h3 class="alert-card-title">{{ alert.get_emergency_type_display }}</h3>
+                        <p class="alert-card-desc">{{ alert.description|truncatewords:20 }}</p>
+                        <div class="alert-card-footer">
+                            <span class="alert-loc">📍 {{ alert.location }}</span>
+                            <a href="{% url 'request_detail' alert.id %}" class="btn btn-primary btn-sm">
+                                Offer Aid →
+                            </a>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-preview-card">
+                <p class="empty-icon">🟢</p>
+                <h4>All Quiet in the Neighbourhood</h4>
+                <p>No active emergencies require volunteer aid right now. Sign up to stay on call.</p>
+                <div style="margin-top: 16px;">
+                    <a href="{% url 'register' %}" class="btn btn-ghost btn-sm">Sign Up to be a Helper</a>
+                </div>
+            </div>
+        {% endif %}
+    </section>
+
+    <!-- Testimonials & Trust -->
+    <section class="trust-section">
+        <div class="section-header text-center">
+            <h2 class="section-title">Built on Trust and Reliability</h2>
+            <p class="section-subtitle">What local residents are saying about NeighbourHelp support networks.</p>
+        </div>
+        <div class="testimonials-grid">
+            <div class="testimonial-card-glass">
+                <p class="testimonial-text">
+                    "When storm flooding damaged our fuse box, I broadcasted a Power Outage alert. Within 12 minutes, our neighbour David arrived with tools and helped secure our breaker. Absolute lifesaver!"
+                </p>
+                <div class="testimonial-author">
+                    <div class="author-avatar" style="background: var(--coral);">SK</div>
+                    <div>
+                        <h4 class="author-name">Sarah Jenkins</h4>
+                        <p class="author-location">Resident, Block 4</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="testimonial-card-glass">
+                <p class="testimonial-text">
+                    "As an elderly citizen living alone, having an instant SOS panic button gives me immense peace of mind. The volunteers here are kind, highly responsive, and truly caring."
+                </p>
+                <div class="testimonial-author">
+                    <div class="author-avatar" style="background: var(--accent);">AM</div>
+                    <div>
+                        <h4 class="author-name">Arthur Miller</h4>
+                        <p class="author-location">Resident, Sector C</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="testimonial-card-glass">
+                <p class="testimonial-text">
+                    "Volunteering with NeighbourHelp is exceptionally easy. The secure exchange of contact numbers only happens once the requester accepts your offer, ensuring safety and privacy for everyone involved."
+                </p>
+                <div class="testimonial-author">
+                    <div class="author-avatar" style="background: var(--teal);">MR</div>
+                    <div>
+                        <h4 class="author-name">Dr. Marcus Reed</h4>
+                        <p class="author-location">Volunteer Helper</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Bottom CTA banner -->
+    <section class="bottom-cta-banner">
+        <div class="cta-banner-content">
+            <h2>Ready to safeguard your local community?</h2>
+            <p>Join thousands of residents who trust NeighbourHelp to protect and coordinate mutual assistance.</p>
+            <div class="cta-buttons">
+                {% if request.user.is_authenticated %}
+                    <a href="{% url 'nearby_requests' %}" class="btn btn-primary btn-lg">Explore Nearby Alerts</a>
+                {% else %}
+                    <a href="{% url 'register' %}" class="btn btn-primary btn-lg">Create Free Account</a>
+                    <a href="{% url 'login' %}" class="btn btn-ghost btn-lg">Sign In to Dashboard</a>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}

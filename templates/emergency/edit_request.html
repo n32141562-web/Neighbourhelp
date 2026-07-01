@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block title %}Edit SOS Request – NeighbourHelp{% endblock %}
+
+{% block content %}
+<div class="edit-layout">
+    <div class="edit-card animate-fadeUp" style="position: relative; overflow: hidden; max-width: 640px;">
+        <!-- Accent top glow bar -->
+        <div style="position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 60%; height: 3px; background: linear-gradient(90deg, transparent, var(--accent), transparent); pointer-events: none;"></div>
+        <div style="position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 40%; height: 3px; background: var(--accent); filter: blur(12px); opacity: 0.5; pointer-events: none;"></div>
+
+        <div class="edit-header" style="padding-bottom: 24px; border-bottom: 1px solid rgba(255,255,255,0.04); margin-bottom: 28px;">
+            <a href="{% url 'request_detail' emergency.id %}" style="display: inline-flex; align-items: center; gap: 6px; color: var(--accent-light); font-size: 0.88rem; font-weight: 600; margin-bottom: 16px; text-decoration: none;">← Back to Details</a>
+            <h1 class="edit-title" style="font-size: 1.5rem; font-weight: 800; color: var(--text-1);">✏️ Edit Emergency Request</h1>
+            <p class="edit-subtitle" style="color: var(--text-3); font-size: 0.9rem; margin-top: 4px;">Update location or description details of your SOS alert.</p>
+        </div>
+
+        <form method="POST" class="edit-form" style="display: flex; flex-direction: column; gap: 24px;">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label class="form-label">Emergency Type</label>
+                {{ form.emergency_type }}
+                {% if form.emergency_type.errors %}
+                    <span class="form-error">{{ form.emergency_type.errors.0 }}</span>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="id_location" class="form-label">📍 Location / Address</label>
+                {{ form.location }}
+                {% if form.location.errors %}
+                    <span class="form-error">{{ form.location.errors.0 }}</span>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="id_description" class="form-label">💬 Description & Instructions</label>
+                {{ form.description }}
+                {% if form.description.errors %}
+                    <span class="form-error">{{ form.description.errors.0 }}</span>
+                {% endif %}
+            </div>
+
+            <div class="edit-actions" style="display: flex; justify-content: flex-end; gap: 12px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.04);">
+                <a href="{% url 'request_detail' emergency.id %}" class="btn btn-ghost">Cancel</a>
+                <button type="submit" class="btn btn-primary" style="padding: 12px 28px; font-weight: 700;">
+                    <span class="btn-text">Save Changes</span>
+                    <span class="btn-icon">✅</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

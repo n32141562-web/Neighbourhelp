@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% block title %}Create SOS Request – NeighbourHelp{% endblock %}
+
+{% block content %}
+<div class="edit-layout">
+    <div class="edit-card animate-fadeUp" style="position: relative; overflow: hidden; max-width: 640px;">
+        <!-- Coral top glow bar -->
+        <div style="position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 60%; height: 3px; background: linear-gradient(90deg, transparent, var(--coral), transparent); pointer-events: none;"></div>
+        <div style="position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 40%; height: 3px; background: var(--coral); filter: blur(12px); opacity: 0.5; pointer-events: none;"></div>
+
+        <!-- Decorative accent -->
+        <div style="position: absolute; top: -60px; right: -60px; width: 150px; height: 150px; border-radius: 50%; border: 1px solid rgba(255, 101, 132, 0.08); pointer-events: none;"></div>
+
+        <div class="edit-header" style="padding-bottom: 24px; border-bottom: 1px solid rgba(255,255,255,0.04); margin-bottom: 28px;">
+            <div style="display: inline-flex; align-items: center; gap: 10px; padding: 6px 14px; background: rgba(255, 101, 132, 0.08); border: 1px solid rgba(255, 101, 132, 0.15); border-radius: 99px; margin-bottom: 16px;">
+                <span style="font-size: 0.85rem;">🚨</span>
+                <span style="font-size: 0.78rem; font-weight: 700; color: var(--coral); text-transform: uppercase; letter-spacing: 0.05em;">Emergency Broadcast</span>
+            </div>
+            <h1 class="edit-title" style="color: var(--coral); font-size: 1.5rem; font-weight: 800;">Broadcast Emergency Request</h1>
+            <p class="edit-subtitle" style="color: var(--text-3); font-size: 0.9rem; margin-top: 4px;">Create a public SOS alert so your nearby neighbours can help you immediately.</p>
+        </div>
+
+        <form method="POST" class="edit-form" id="create-emergency-form" style="display: flex; flex-direction: column; gap: 24px;">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label for="emergency-type-select" class="form-label">Emergency Type</label>
+                {{ form.emergency_type }}
+                {% if form.emergency_type.errors %}
+                    <span class="form-error">{{ form.emergency_type.errors.0 }}</span>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="id_location" class="form-label">📍 Location / Address</label>
+                {{ form.location }}
+                <p style="margin-top: 4px; font-size: 0.8rem; color: var(--text-3);">Provide clear details so neighbours can reach you fast.</p>
+                {% if form.location.errors %}
+                    <span class="form-error">{{ form.location.errors.0 }}</span>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="id_description" class="form-label">💬 Description & Instructions</label>
+                {{ form.description }}
+                {% if form.description.errors %}
+                    <span class="form-error">{{ form.description.errors.0 }}</span>
+                {% endif %}
+            </div>
+
+            <div style="display: flex; gap: 12px; align-items: flex-start; padding: 16px; background: rgba(255, 101, 132, 0.06); border: 1px solid rgba(255, 101, 132, 0.15); border-radius: var(--radius-sm); color: var(--coral); font-size: 0.88rem; line-height: 1.5;">
+                <span style="font-size: 1.1rem; flex-shrink: 0;">⚠️</span>
+                <p><strong>Urgent Alert:</strong> Creating this request will notify all other registered neighbours instantly.</p>
+            </div>
+
+            <div class="edit-actions" style="display: flex; justify-content: flex-end; gap: 12px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.04);">
+                <a href="{% url 'my_requests' %}" class="btn btn-ghost">Cancel</a>
+                <button type="submit" class="btn btn-primary" style="background: linear-gradient(135deg, var(--coral), #ff335c); box-shadow: 0 4px 20px var(--coral-glow); padding: 12px 28px; font-weight: 700;">
+                    <span class="btn-text">Broadcast SOS Alert</span>
+                    <span class="btn-icon">🚨</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

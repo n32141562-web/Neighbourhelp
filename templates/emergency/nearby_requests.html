@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% block title %}Nearby Help Requests – NeighbourHelp{% endblock %}
+
+{% block content %}
+<div class="dashboard-layout" style="grid-template-columns: 1fr; max-width: 1100px; margin: 0 auto;">
+    <div class="animate-fadeUp">
+
+        <!-- Header -->
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px; flex-wrap: wrap; gap: 16px;">
+            <div>
+                <div style="display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px; background: rgba(0, 212, 170, 0.08); border: 1px solid rgba(0, 212, 170, 0.15); border-radius: 99px; margin-bottom: 12px;">
+                    <span style="width: 8px; height: 8px; border-radius: 50%; background: var(--teal); display: inline-block; animation: pulse 2s infinite;"></span>
+                    <span style="font-size: 0.75rem; font-weight: 700; color: var(--teal); text-transform: uppercase; letter-spacing: 0.05em;">Live Feed</span>
+                </div>
+                <h1 style="font-size: 1.6rem; font-weight: 800; color: var(--text-1); margin-bottom: 6px;">🤝 Nearby Help Requests</h1>
+                <p style="color: var(--text-3); font-size: 0.9rem;">Respond to emergency situations in your neighbourhood. Every second counts.</p>
+            </div>
+        </div>
+
+        {% if requests_list %}
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 20px;">
+                {% for request in requests_list %}
+                    <div class="detail-card" style="border-left: 4px solid {{ request.get_type_color }}; position: relative; overflow: hidden; transition: all 0.25s ease;">
+                        <!-- Subtle glow from border color -->
+                        <div style="position: absolute; top: 0; left: 0; width: 4px; height: 100%; background: {{ request.get_type_color }}; filter: blur(6px); opacity: 0.3; pointer-events: none;"></div>
+
+                        <!-- Status + Time -->
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+                            <span class="status-pill status-{{ request.status }}" style="font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; padding: 5px 12px;">
+                                {{ request.get_status_display }}
+                            </span>
+                            <span style="font-size: 0.78rem; color: var(--text-3);">
+                                {{ request.created_at|timesince }} ago
+                            </span>
+                        </div>
+
+                        <!-- Type -->
+                        <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 10px; color: var(--text-1);">
+                            {{ request.get_emergency_type_display }}
+                        </h3>
+
+                        <!-- Requester -->
+                        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px;">
+                            <div style="width: 26px; height: 26px; border-radius: 50%; background: rgba(108, 99, 255, 0.12); display: flex; align-items: center; justify-content: center; font-size: 0.7rem; font-weight: 700; color: var(--accent-light);">
+                                {{ request.requester.username|first|upper }}
+                            </div>
+                            <span style="font-size: 0.84rem; color: var(--text-2); font-weight: 500;">By @{{ request.requester.username }}</span>
+                        </div>
+
+                        <!-- Description -->
+                        <p style="font-size: 0.88rem; color: var(--text-2); margin-bottom: 16px; min-height: 44px; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.6;">
+                            {{ request.description }}
+                        </p>
+
+                        <!-- Location -->
+                        <div style="border-top: 1px solid rgba(255,255,255,0.04); padding-top: 12px; margin-bottom: 16px; font-size: 0.84rem; color: var(--text-3); display: flex; align-items: center; gap: 6px;">
+                            📍 <strong style="color: var(--text-2);">{{ request.location }}</strong>
+                        </div>
+
+                        <!-- Footer -->
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <span style="font-size: 0.8rem; font-weight: 600; color: {% if request.help_offers.count > 0 %}var(--accent-light){% else %}var(--teal){% endif %};">
+                                {% if request.help_offers.count > 0 %}
+                                    🤝 {{ request.help_offers.count }} offered
+                                {% else %}
+                                    🆕 No helpers yet
+                                {% endif %}
+                            </span>
+                            <a href="{% url 'request_detail' request.id %}" class="btn btn-primary btn-sm" style="font-weight: 700;">
+                                Help Now 🤝
+                            </a>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="detail-card" style="text-align: center; padding: 64px 24px; position: relative; overflow: hidden;">
+                <div style="position: absolute; top: -40px; right: -40px; width: 120px; height: 120px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.04); pointer-events: none;"></div>
+                <div style="font-size: 3.5rem; margin-bottom: 16px;">🕊️</div>
+                <h2 style="margin-bottom: 8px; font-weight: 800; color: var(--text-1);">All Safe Nearby</h2>
+                <p style="color: var(--text-3); font-size: 0.92rem;">There are currently no active emergency alerts in your neighbourhood.</p>
+            </div>
+        {% endif %}
+
+    </div>
+</div>
+
+<style>
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+}
+</style>
+{% endblock %}
